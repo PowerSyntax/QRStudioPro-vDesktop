@@ -25,10 +25,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "publisher": "PowerSyntax",
+    "publisher": "Pxio (PowerSyntax), inc",
     "shortDescription": "Generador de códigos QR estáticos",
     "longDescription": "QRStudioPro, generador de códigos QR estáticos de PowerSyntax.",
-    "copyright": "Copyright (c) PowerSyntax",
+    "copyright": "Copyright (c) Pxio (PowerSyntax), inc",
     "license": "0BSD",
     "windows": {
       "nsis": {
