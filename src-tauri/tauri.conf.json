@@ -1,0 +1,29 @@
+{
+  "productName": "QRStudioPro",
+  "version": "0.1.0",
+  "identifier": "top.pxio.qrstudiopro",
+  "build": {
+    "frontendDist": "../frontend"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "QRStudioPro",
+        "url": "https://qrstudiopro.pxio.top",
+        "width": 1100,
+        "height": 800
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
