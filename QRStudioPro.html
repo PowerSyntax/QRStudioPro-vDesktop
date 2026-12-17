@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Studio Pro - Generador de Códigos QR Estáticos</title>
+    <!-- Favicon SVG Idéntico al Logo -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='brand-logo-grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2322c55e'/%3E%3Cstop offset='100%25' stop-color='%2315803d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23brand-logo-grad)'/%3E%3Crect x='14' y='14' width='14' height='14' rx='3.5' fill='none' stroke='%23ffffff' stroke-width='3.5'/%3E%3Crect x='19' y='19' width='4' height='4' rx='1' fill='%23ffffff'/%3E%3Crect x='36' y='14' width='14' height='14' rx='3.5' fill='none' stroke='%23ffffff' stroke-width='3.5'/%3E%3Crect x='41' y='19' width='4' height='4' rx='1' fill='%23ffffff'/%3E%3Crect x='14' y='36' width='14' height='14' rx='3.5' fill='none' stroke='%23ffffff' stroke-width='3.5'/%3E%3Crect x='19' y='41' width='4' height='4' rx='1' fill='%23ffffff'/%3E%3Crect x='35' y='35' width='6' height='6' rx='1.5' fill='%23ffffff'/%3E%3Crect x='45' y='35' width='6' height='6' rx='1.5' fill='%23ffffff'/%3E%3Crect x='35' y='45' width='6' height='6' rx='1.5' fill='%23ffffff'/%3E%3Cpath d='M45 45h6v6h-6z' fill='%23ffffff' opacity='0.85'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    },
+                    keyframes: {
+                        'fade-in': {
+                            '0%': { opacity: '0', transform: 'translateY(6px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        'pop': {
+                            '0%': { transform: 'scale(0.95)' },
+                            '50%': { transform: 'scale(1.03)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        'scan': {
+                            '0%': { top: '8%', opacity: '0' },
+                            '15%': { opacity: '1' },
+                            '85%': { opacity: '1' },
+                            '100%': { top: '92%', opacity: '0' },
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fade-in 0.25s ease-out forwards',
+                        'pop': 'pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                        'scan': 'scan 2.2s ease-in-out infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Librería QRCodeStyling -->
+    <script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+    <style>
+        /* Ocultar todas las Scroll Bars manteniendo el desplazamiento */
+        * {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        *::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Ocultar flechas y estilos nativos en inputs de color */
+        input[type="color"] {
+            -webkit-appearance: none;
+            appearance: none;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        input[type="color"]:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+        }
+        input[type="color"]::-moz-color-swatch {
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark input[type="color"]::-webkit-color-swatch,
+        .dark input[type="color"]::-moz-color-swatch {
+            border-color: #334155;
+        }
+
+        /* Selectores desplegables personalizados (sin flecha nativa del navegador) */
+        select.custom-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+            padding-right: 2.5rem !important;
+            cursor: pointer;
+        }
+        .dark select.custom-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+        }
+
+        /* Checkboxes 100% personalizados */
+        input[type="checkbox"].custom-checkbox {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 1.15rem;
+            height: 1.15rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.375rem;
+            background-color: #f8fafc;
+            display: inline-grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            flex-shrink: 0;
+        }
+        .dark input[type="checkbox"].custom-checkbox {
+            border-color: #475569;
+            background-color: #1e293b;
+        }
+        input[type="checkbox"].custom-checkbox::before {
+            content: "";
+            width: 0.65rem;
+            height: 0.65rem;
+            transform: scale(0);
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background-color: #ffffff;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        input[type="checkbox"].custom-checkbox:checked {
+            background-color: #22c55e;
+            border-color: #22c55e;
+            box-shadow: 0 2px 6px rgba(34, 197, 94, 0.35);
+        }
+        input[type="checkbox"].custom-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        /* Sliders / Ranges 100% personalizados */
+        input[type="range"].custom-range {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 9999px;
+            background: #e2e8f0;
+            outline: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .dark input[type="range"].custom-range {
+            background: #334155;
+        }
+        input[type="range"].custom-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .dark input[type="range"].custom-range::-webkit-slider-thumb {
+            border-color: #0f172a;
+        }
+        input[type="range"].custom-range::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.18);
+        }
+        input[type="range"].custom-range::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(34, 197, 94, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .dark input[type="range"].custom-range::-moz-range-thumb {
+            border-color: #0f172a;
+        }
+        input[type="range"].custom-range::-moz-range-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        /* Icono del selector de fecha/hora en Dark Mode */
+        .dark input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+
+        /* Estilos para Dropdowns y Popovers 100% personalizados */
+        .custom-dd-menu {
+            transform-origin: top;
+            transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .custom-dd-menu.hidden-dd {
+            opacity: 0;
+            transform: scaleY(0.92) translateY(-4px);
+            pointer-events: none;
+        }
+        .custom-dd-menu.open-dd {
+            opacity: 1;
+            transform: scaleY(1) translateY(0);
+            pointer-events: auto;
+        }
+        .swatch-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .swatch-btn:hover {
+            transform: scale(1.15);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Animación suave para acordeones */
+        .accordion-body {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+            opacity: 0;
+        }
+        .accordion-body.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+        
+        /* Asegurar que el canvas/svg del QR sea responsivo en la vista previa */
+        #qr-canvas-container canvas,
+        #qr-canvas-container svg {
+            max-width: 100% !important;
+            height: auto !important;
+            border-radius: 12px;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Patrón ajedrezado adaptado a Light y Dark Mode */
+        .qr-checkerboard {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 12px 12px;
+            background-color: #f8fafc;
+        }
+        .dark .qr-checkerboard {
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            background-color: #0f172a;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Navbar Superior -->
+    <header class="bg-slate-900/95 dark:bg-slate-900/90 backdrop-blur-md text-white shadow-md sticky top-0 z-30 border-b border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 group cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <!-- Logo SVG Idéntico al Favicon -->
+                <div class="w-10 h-10 rounded-xl shadow-lg shadow-brand-500/30 group-hover:rotate-6 group-hover:scale-105 transition-all duration-300 flex-shrink-0 overflow-hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="brand-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#22c55e"/>
+                                <stop offset="100%" stop-color="#15803d"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="64" height="64" rx="16" fill="url(#brand-logo-grad)"/>
+                        <rect x="14" y="14" width="14" height="14" rx="3.5" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+                        <rect x="19" y="19" width="4" height="4" rx="1" fill="#ffffff"/>
+                        <rect x="36" y="14" width="14" height="14" rx="3.5" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+                        <rect x="41" y="19" width="4" height="4" rx="1" fill="#ffffff"/>
+                        <rect x="14" y="36" width="14" height="14" rx="3.5" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+                        <rect x="19" y="41" width="4" height="4" rx="1" fill="#ffffff"/>
+                        <rect x="35" y="35" width="6" height="6" rx="1.5" fill="#ffffff"/>
+                        <rect x="45" y="35" width="6" height="6" rx="1.5" fill="#ffffff"/>
+                        <rect x="35" y="45" width="6" height="6" rx="1.5" fill="#ffffff"/>
+                        <path d="M45 45h6v6h-6z" fill="#ffffff" opacity="0.85"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">QR Studio <span class="text-brand-500">Pro</span></h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Generador de Códigos QR Estáticos de Alta Resolución</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium leading-none bg-slate-800 text-brand-400 border border-slate-700">
+                    <i class="fa-solid fa-infinity inline-flex items-center justify-center text-[11px] leading-none"></i>
+                    <span>100% Estático y Sin Caducidad</span>
+                </span>
+                <!-- Botón Toggle Dark Mode (Squircle) -->
+                <button type="button" id="theme-toggle" onclick="toggleDarkMode()" aria-label="Cambiar tema oscuro/claro" class="w-10 h-10 flex-shrink-0 rounded-[14px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center shadow-sm">
+                    <i id="theme-icon" class="fa-solid fa-moon text-base text-amber-400 transition-transform duration-500"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificación Toast (Reemplazo de alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 border border-slate-700">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-brand-500 text-lg"></i>
+            <span id="toast-message" class="text-sm font-medium">Mensaje</span>
+        </div>
+    </div>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        
+        <!-- Selector de Tipo de Contenido (Pestañas) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-2 mb-6 overflow-x-auto transition-colors duration-300">
+            <nav class="flex space-x-1 min-w-max" id="qr-type-tabs" aria-label="Tipos de QR">
+                <button data-type="url" class="tab-btn active flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 bg-brand-500 text-white shadow-sm hover:-translate-y-0.5">
+                    <i class="fa-solid fa-link"></i><span>URL</span>
+                </button>
+                <button data-type="text" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-align-left"></i><span>Texto</span>
+                </button>
+                <button data-type="email" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-envelope"></i><span>Email</span>
+                </button>
+                <button data-type="phone" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-phone"></i><span>Teléfono</span>
+                </button>
+                <button data-type="sms" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-comment-sms"></i><span>SMS</span>
+                </button>
+                <button data-type="vcard" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-address-card"></i><span>vCard</span>
+                </button>
+                <button data-type="wifi" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-wifi"></i><span>WiFi</span>
+                </button>
+                <button data-type="geo" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-location-dot"></i><span>Ubicación</span>
+                </button>
+                <button data-type="event" class="tab-btn flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 hover:-translate-y-0.5">
+                    <i class="fa-solid fa-calendar-days"></i><span>Evento</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Grid Principal: Izquierda (Configuración) / Derecha (Vista Previa y Descarga) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Columna Izquierda: Acordeones de Configuración (7 columnas en desktop) -->
+            <div class="lg:col-span-7 space-y-4">
+                
+                <!-- 1. SECCIÓN: INGRESAR CONTENIDO -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-300">
+                    <button type="button" onclick="toggleAccordion('acc-content')" class="w-full px-6 py-4 flex items-center justify-between bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-400 flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </span>
+                            <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">1. Ingresar Contenido</h2>
+                        </div>
+                        <i id="icon-acc-content" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300 rotate-180"></i>
+                    </button>
+                    
+                    <div id="acc-content" class="accordion-body open">
+                        <div class="accordion-inner">
+                            <div class="px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                <!-- Formulario URL -->
+                                <div id="form-url" class="qr-form animate-fade-in space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tu URL o Enlace Web</label>
+                                        <div class="relative">
+                                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                                <i class="fa-solid fa-globe"></i>
+                                            </span>
+                                            <input type="url" id="input-url" value="https://www.ejemplo.com" placeholder="https://tusitioweb.com" class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all text-sm dark:text-white">
+                                        </div>
+                                        <p class="text-xs text-slate-400 mt-1.5">Asegúrate de incluir http:// o https:// para mayor compatibilidad.</p>
+                                    </div>
+                                </div>
+
+                                <!-- Formulario Texto -->
+                                <div id="form-text" class="qr-form hidden animate-fade-in space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Escribe tu texto</label>
+                                        <textarea id="input-text" rows="4" placeholder="Escribe cualquier mensaje, código o información aquí..." class="w-full p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all text-sm dark:text-white"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Formulario Email -->
+                                <div id="form-email" class="qr-form hidden animate-fade-in space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Correo Electrónico Destino</label>
+                                        <input type="email" id="input-email-to" placeholder="contacto@empresa.com" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Asunto</label>
+                                        <input type="text" id="input-email-subject" placeholder="Consulta desde código QR" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Mensaje</label>
+                                        <textarea id="input-email-body" rows="3" placeholder="Hola, me gustaría obtener más información..." class="w-full p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Formulario Teléfono -->
+                                <div id="form-phone" class="qr-form hidden animate-fade-in space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Número de Teléfono (con código de país)</label>
+                                        <input type="tel" id="input-phone" placeholder="+591 70000000" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                </div>
+
+                                <!-- Formulario SMS -->
+                                <div id="form-sms" class="qr-form hidden animate-fade-in space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Número de Teléfono</label>
+                                        <input type="tel" id="input-sms-phone" placeholder="+591 70000000" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Mensaje SMS</label>
+                                        <textarea id="input-sms-msg" rows="3" placeholder="Escribe el mensaje predeterminado..." class="w-full p-3.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Formulario vCard -->
+                                <div id="form-vcard" class="qr-form hidden animate-fade-in space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre</label>
+                                            <input type="text" id="vc-fname" placeholder="Juan" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Apellidos</label>
+                                            <input type="text" id="vc-lname" placeholder="Pérez" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Teléfono Móvil</label>
+                                            <input type="tel" id="vc-mobile" placeholder="+591 70000000" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Teléfono Trabajo</label>
+                                            <input type="tel" id="vc-phone" placeholder="+591 3 3000000" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email</label>
+                                            <input type="email" id="vc-email" placeholder="juan@empresa.com" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Sitio Web</label>
+                                            <input type="url" id="vc-web" placeholder="https://empresa.com" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Empresa / Organización</label>
+                                            <input type="text" id="vc-org" placeholder="Empresa S.A." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Cargo / Puesto</label>
+                                            <input type="text" id="vc-title" placeholder="Director Comercial" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Dirección</label>
+                                        <input type="text" id="vc-street" placeholder="Av. Principal #123, Santa Cruz" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                </div>
+
+                                <!-- Formulario WiFi -->
+                                <div id="form-wifi" class="qr-form hidden animate-fade-in space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Nombre de la Red (SSID)</label>
+                                        <input type="text" id="wifi-ssid" placeholder="Mi_Red_WiFi" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Contraseña</label>
+                                            <input type="text" id="wifi-pass" placeholder="ClaveSecreta123" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Cifrado</label>
+                                            <div class="relative custom-dd" data-target="wifi-enc">
+                                                <input type="hidden" id="wifi-enc" value="WPA">
+                                                <button type="button" class="custom-dd-trigger w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white flex items-center justify-between transition-all">
+                                                    <span class="custom-dd-label truncate">WPA / WPA2 / WPA3</span>
+                                                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200"></i>
+                                                </button>
+                                                <div class="custom-dd-menu hidden-dd absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-40 p-1.5 space-y-0.5">
+                                                    <button type="button" data-value="WPA" class="custom-dd-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 transition-colors">WPA / WPA2 / WPA3</button>
+                                                    <button type="button" data-value="WEP" class="custom-dd-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">WEP</button>
+                                                    <button type="button" data-value="nopass" class="custom-dd-item w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">Sin contraseña</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <label class="inline-flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" id="wifi-hidden" class="custom-checkbox">
+                                        <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Red oculta</span>
+                                    </label>
+                                </div>
+
+                                <!-- Formulario Ubicación GPS -->
+                                <div id="form-geo" class="qr-form hidden animate-fade-in space-y-4">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Latitud</label>
+                                            <input type="text" id="geo-lat" value="-17.7833" placeholder="-17.7833" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Longitud</label>
+                                            <input type="text" id="geo-lng" value="-63.1821" placeholder="-63.1821" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                    </div>
+                                    <button type="button" onclick="getCurrentLocation()" class="inline-flex items-center space-x-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition-all">
+                                        <i class="fa-solid fa-location-crosshairs text-brand-500"></i>
+                                        <span>Usar mi ubicación actual</span>
+                                    </button>
+                                </div>
+
+                                <!-- Formulario Evento -->
+                                <div id="form-event" class="qr-form hidden animate-fade-in space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Título del Evento</label>
+                                        <input type="text" id="ev-title" placeholder="Reunión de Lanzamiento" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Ubicación</label>
+                                        <input type="text" id="ev-location" placeholder="Oficina Central" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Inicio</label>
+                                            <input type="datetime-local" id="ev-start" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Fin</label>
+                                            <input type="datetime-local" id="ev-end" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Descripción</label>
+                                        <textarea id="ev-desc" rows="2" placeholder="Detalles del evento..." class="w-full p-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none text-sm dark:text-white"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. SECCIÓN: DEFINIR COLORES -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-300">
+                    <button type="button" onclick="toggleAccordion('acc-colors')" class="w-full px-6 py-4 flex items-center justify-between bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-palette"></i>
+                            </span>
+                            <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">2. Definir Colores</h2>
+                        </div>
+                        <i id="icon-acc-colors" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+
+                    <div id="acc-colors" class="accordion-body">
+                        <div class="accordion-inner">
+                            <div class="px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-5">
+                                <!-- Selector Modo de Color -->
+                                <div class="flex items-center space-x-2">
+                                    <button type="button" id="btn-color-single" onclick="setColorMode('single')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 dark:bg-brand-600 text-white transition-all">Color Único</button>
+                                    <button type="button" id="btn-color-gradient" onclick="setColorMode('gradient')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">Degradado</button>
+                                </div>
+
+                                <!-- Color Único -->
+                                <div id="color-single-box" class="flex items-center space-x-3">
+                                    <input type="color" id="fg-color-1" value="#000000">
+                                    <input type="text" id="fg-color-1-hex" value="#000000" class="w-28 px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono uppercase dark:text-white">
+                                </div>
+
+                                <!-- Degradado -->
+                                <div id="color-gradient-box" class="hidden space-y-3">
+                                    <div class="flex flex-wrap items-center gap-4">
+                                        <div class="flex items-center space-x-2">
+                                            <input type="color" id="grad-color-1" value="#16a34a">
+                                            <input type="text" id="grad-color-1-hex" value="#16a34a" class="w-24 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono uppercase dark:text-white">
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <input type="color" id="grad-color-2" value="#0284c7">
+                                            <input type="text" id="grad-color-2-hex" value="#0284c7" class="w-24 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono uppercase dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center space-x-3">
+                                        <label class="text-xs font-medium text-slate-600 dark:text-slate-400">Tipo de degradado:</label>
+                                        <div class="relative custom-dd w-48" data-target="grad-type">
+                                            <input type="hidden" id="grad-type" value="linear">
+                                            <button type="button" class="custom-dd-trigger w-full px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium outline-none dark:text-white flex items-center justify-between transition-all">
+                                                <span class="custom-dd-label truncate">Lineal (Diagonal)</span>
+                                                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200"></i>
+                                            </button>
+                                            <div class="custom-dd-menu hidden-dd absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-40 p-1.5 space-y-0.5">
+                                                <button type="button" data-value="linear" class="custom-dd-item w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 transition-colors">Lineal (Diagonal)</button>
+                                                <button type="button" data-value="radial" class="custom-dd-item w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">Radial (Circular)</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Color de Ojos Personalizado -->
+                                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                                    <label class="inline-flex items-center space-x-2 cursor-pointer">
+                                        <input type="checkbox" id="custom-eye-color-toggle" class="custom-checkbox">
+                                        <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Color de ojos personalizado</span>
+                                    </label>
+                                    <div id="custom-eye-colors-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                                        <div>
+                                            <span class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Marco del Ojo (Exterior)</span>
+                                            <div class="flex items-center space-x-2">
+                                                <input type="color" id="eye-outer-color" value="#000000">
+                                                <input type="text" id="eye-outer-hex" value="#000000" class="w-24 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono uppercase dark:text-white">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <span class="block text-xs text-slate-500 dark:text-slate-400 mb-1">Centro del Ojo (Interior)</span>
+                                            <div class="flex items-center space-x-2">
+                                                <input type="color" id="eye-inner-color" value="#000000">
+                                                <input type="text" id="eye-inner-hex" value="#000000" class="w-24 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono uppercase dark:text-white">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Color de Fondo -->
+                                <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Color de Fondo</label>
+                                    <div class="flex flex-wrap items-center justify-between gap-4">
+                                        <div class="flex items-center space-x-3 transition-opacity duration-200" id="bg-color-picker-wrap">
+                                            <input type="color" id="bg-color" value="#ffffff">
+                                            <input type="text" id="bg-color-hex" value="#ffffff" class="w-28 px-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-mono uppercase dark:text-white">
+                                        </div>
+                                        <label class="inline-flex items-center space-x-2 cursor-pointer">
+                                            <input type="checkbox" id="bg-transparent" class="custom-checkbox">
+                                            <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Fondo Transparente</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. SECCIÓN: AÑADIR LOGOTIPO -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-300">
+                    <button type="button" onclick="toggleAccordion('acc-logo')" class="w-full px-6 py-4 flex items-center justify-between bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-400 flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-image"></i>
+                            </span>
+                            <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">3. Añadir Logotipo</h2>
+                        </div>
+                        <i id="icon-acc-logo" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+
+                    <div id="acc-logo" class="accordion-body">
+                        <div class="accordion-inner">
+                            <div class="px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-5">
+                                <!-- Subir Imagen Propia -->
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Subir Imagen Personalizada</label>
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <label class="cursor-pointer inline-flex items-center space-x-2 px-4 py-2.5 bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-semibold rounded-xl transition-all hover:scale-[1.02] active:scale-95 shadow-sm">
+                                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                                            <span>Subir Logotipo (PNG, JPG, SVG)</span>
+                                            <input type="file" id="logo-upload" accept="image/*" class="hidden">
+                                        </label>
+                                        <button type="button" id="btn-remove-logo" onclick="removeLogo()" class="hidden px-3.5 py-2.5 bg-red-50 dark:bg-red-950/60 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 text-xs font-semibold rounded-xl transition-all">
+                                            <i class="fa-solid fa-trash-can mr-1"></i> Quitar Logo
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Opciones de Logo (Tamaño y Margen) -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                                    <div>
+                                        <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+                                            <span>Tamaño del Logo</span>
+                                            <span id="logo-size-val">40%</span>
+                                        </div>
+                                        <input type="range" id="logo-size" min="0.15" max="0.5" step="0.05" value="0.4" class="custom-range">
+                                    </div>
+                                    <div class="flex items-center">
+                                        <label class="inline-flex items-center space-x-2 cursor-pointer">
+                                            <input type="checkbox" id="logo-hide-dots" checked class="custom-checkbox">
+                                            <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Limpiar fondo detrás del logo</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Galería de Iconos Predefinidos -->
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">O elige un icono predefinido</label>
+                                    <div class="grid grid-cols-6 sm:grid-cols-8 gap-2" id="preset-logos">
+                                        <!-- Se generan dinámicamente con JS usando SVG limpios -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. SECCIÓN: PERSONALIZAR DISEÑO -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden transition-colors duration-300">
+                    <button type="button" onclick="toggleAccordion('acc-design')" class="w-full px-6 py-4 flex items-center justify-between bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors text-left">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-400 flex items-center justify-center font-bold text-sm">
+                                <i class="fa-solid fa-shapes"></i>
+                            </span>
+                            <h2 class="text-base font-bold text-slate-800 dark:text-slate-100 uppercase tracking-wide">4. Personalizar Diseño</h2>
+                        </div>
+                        <i id="icon-acc-design" class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300"></i>
+                    </button>
+
+                    <div id="acc-design" class="accordion-body">
+                        <div class="accordion-inner">
+                            <div class="px-6 pb-6 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-5">
+                                <!-- Forma del Cuerpo (Puntos) -->
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2.5">Forma del Cuerpo (Módulos)</label>
+                                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5" id="body-shapes">
+                                        <button type="button" data-shape="square" class="shape-btn active p-2.5 border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/40 rounded-xl flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95">
+                                            <svg class="w-7 h-7 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                                            <span class="text-[10px] font-semibold">Cuadrado</span>
+                                        </button>
+                                        <button type="button" data-shape="dots" class="shape-btn p-2.5 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95">
+                                            <svg class="w-7 h-7 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="3.5"/><circle cx="17.5" cy="6.5" r="3.5"/><circle cx="6.5" cy="17.5" r="3.5"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>
+                                            <span class="text-[10px] font-semibold">Puntos</span>
+                                        </button>
+                                        <button type="button" data-shape="rounded" class="shape-btn p-2.5 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95">
+                                            <svg class="w-7 h-7 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+                                            <span class="text-[10px] font-semibold">Redondeado</span>
+                                        </button>
+                                        <button type="button" data-shape="extra-rounded" class="shape-btn p-2.5 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95">
+                                            <svg class="w-7 h-7 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="3.5"/><rect x="3" y="14" width="18" height="7" rx="3.5"/></svg>
+                                            <span class="text-[10px] font-semibold">Fluido</span>
+                                        </button>
+                                        <button type="button" data-shape="classy" class="shape-btn p-2.5 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95">
+                                            <svg class="w-7 h-7 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><path d="M3 3h7v7H6a3 3 0 0 1-3-3V3zm11 0h4a3 3 0 0 1 3 3v4h-7V3zM3 14h7v7H3v-7zm11 0h7v4a3 3 0 0 1-3 3h-4v-7z"/></svg>
+                                            <span class="text-[10px] font-semibold">Clásico</span>
+                                        </button>
+                                        <button type="button" data-shape="classy-rounded" class="shape-btn p-2.5 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex flex-col items-center justify-center gap-1 transition-all duration-200 hover:scale-105 active:scale-95">
+                                            <svg class="w-7 h-7 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><path d="M6 3h4v4a3 3 0 0 1-3 3H3V6a3 3 0 0 1 3-3zm11 0h1a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-4V6a3 3 0 0 1 3-3z"/></svg>
+                                            <span class="text-[10px] font-semibold">Elegante</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Forma del Marco del Ojo (Exterior) -->
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2.5">Forma del Marco del Ojo</label>
+                                    <div class="grid grid-cols-3 gap-3" id="eye-outer-shapes">
+                                        <button type="button" data-eye-outer="square" class="eye-outer-btn active p-3 border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/40 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 hover:scale-[1.03] active:scale-95">
+                                            <svg class="w-6 h-6 stroke-slate-800 dark:stroke-slate-200 fill-none" stroke-width="3" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/></svg>
+                                            <span class="text-xs font-semibold">Cuadrado</span>
+                                        </button>
+                                        <button type="button" data-eye-outer="extra-rounded" class="eye-outer-btn p-3 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 hover:scale-[1.03] active:scale-95">
+                                            <svg class="w-6 h-6 stroke-slate-800 dark:stroke-slate-200 fill-none" stroke-width="3" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/></svg>
+                                            <span class="text-xs font-semibold">Redondeado</span>
+                                        </button>
+                                        <button type="button" data-eye-outer="dot" class="eye-outer-btn p-3 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 hover:scale-[1.03] active:scale-95">
+                                            <svg class="w-6 h-6 stroke-slate-800 dark:stroke-slate-200 fill-none" stroke-width="3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+                                            <span class="text-xs font-semibold">Circular</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Forma del Centro del Ojo (Interior) -->
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2.5">Forma de la Bola del Ojo</label>
+                                    <div class="grid grid-cols-2 gap-3" id="eye-inner-shapes">
+                                        <button type="button" data-eye-inner="square" class="eye-inner-btn active p-3 border-2 border-brand-500 bg-brand-50 dark:bg-brand-950/40 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 hover:scale-[1.03] active:scale-95">
+                                            <svg class="w-6 h-6 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/></svg>
+                                            <span class="text-xs font-semibold">Cuadrado</span>
+                                        </button>
+                                        <button type="button" data-eye-inner="dot" class="eye-inner-btn p-3 border-2 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl flex items-center justify-center space-x-2 transition-all duration-200 hover:scale-[1.03] active:scale-95">
+                                            <svg class="w-6 h-6 fill-slate-800 dark:fill-slate-200" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>
+                                            <span class="text-xs font-semibold">Punto / Círculo</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Nivel de Corrección de Errores -->
+                                <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1.5">Corrección de Errores (ECC)</label>
+                                    <div class="relative custom-dd w-full sm:w-80" data-target="ecc-level">
+                                        <input type="hidden" id="ecc-level" value="Q">
+                                        <button type="button" class="custom-dd-trigger w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium outline-none dark:text-white flex items-center justify-between transition-all">
+                                            <span class="custom-dd-label truncate">Nivel Q (25% - Equilibrado con logo)</span>
+                                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200"></i>
+                                        </button>
+                                        <div class="custom-dd-menu hidden-dd absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-40 p-1.5 space-y-0.5">
+                                            <button type="button" data-value="L" class="custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">Nivel L (7% - Recomendado sin logo)</button>
+                                            <button type="button" data-value="M" class="custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">Nivel M (15% - Estándar)</button>
+                                            <button type="button" data-value="Q" class="custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 transition-colors">Nivel Q (25% - Equilibrado con logo)</button>
+                                            <button type="button" data-value="H" class="custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">Nivel H (30% - Máxima resistencia con logo)</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Columna Derecha: Vista Previa, Resolución y Descarga (5 columnas en desktop) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center transition-colors duration-300">
+                    
+                    <!-- Contenedor del QR con fondo ajedrezado y animación de escaneo láser -->
+                    <div class="group qr-checkerboard w-full max-w-[300px] aspect-square rounded-2xl p-4 border border-slate-200 dark:border-slate-700 flex items-center justify-center mb-6 relative overflow-hidden shadow-inner transition-all duration-300 hover:shadow-xl hover:border-brand-500/50">
+                        <!-- Línea de escaneo láser animada al pasar el cursor -->
+                        <div class="pointer-events-none absolute left-3 right-3 h-0.5 bg-gradient-to-r from-transparent via-brand-500 to-transparent shadow-[0_0_12px_2px_rgba(34,197,94,0.8)] opacity-0 group-hover:animate-scan z-10"></div>
+                        
+                        <div id="qr-canvas-container" class="w-full h-full flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]"></div>
+                    </div>
+
+                    <!-- Control Deslizante de Calidad / Resolución -->
+                    <div class="w-full mb-6">
+                        <div class="flex justify-between items-center text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">
+                            <span>Baja Calidad</span>
+                            <span id="resolution-label" class="px-2.5 py-0.5 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-md font-mono border border-slate-200 dark:border-slate-700">1000 x 1000 px</span>
+                            <span>Alta Calidad</span>
+                        </div>
+                        <input type="range" id="qr-resolution" min="200" max="2000" step="100" value="1000" class="custom-range">
+                    </div>
+
+                    <!-- Botón Principal: Actualizar / Generar QR -->
+                    <button type="button" onclick="updateQR(true)" class="group w-full py-3.5 px-6 bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-bold rounded-xl shadow-lg shadow-brand-500/30 transition-all duration-200 flex items-center justify-center space-x-2 mb-4">
+                        <i class="fa-solid fa-rotate group-hover:rotate-180 transition-transform duration-500"></i>
+                        <span>Crear / Actualizar Código QR</span>
+                    </button>
+
+                    <!-- Botones de Descarga -->
+                    <div class="w-full grid grid-cols-2 gap-3">
+                        <button type="button" onclick="downloadQR('png')" class="py-3 px-4 bg-blue-600 hover:bg-blue-700 hover:-translate-y-0.5 active:scale-[0.98] text-white font-semibold rounded-xl shadow-md shadow-blue-600/20 transition-all duration-200 flex items-center justify-center space-x-2 text-sm">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Descargar PNG</span>
+                        </button>
+                        <button type="button" onclick="downloadQR('svg')" class="py-3 px-4 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 hover:-translate-y-0.5 active:scale-[0.98] text-white font-semibold rounded-xl shadow-md transition-all duration-200 flex items-center justify-center space-x-2 text-sm">
+                            <i class="fa-solid fa-bezier-curve"></i>
+                            <span>Vector SVG</span>
+                        </button>
+                    </div>
+
+                    <!-- Nota de seguridad/estático -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 w-full flex items-center justify-between text-xs text-slate-400">
+                        <span><i class="fa-solid fa-shield-halved text-brand-500 mr-1"></i> Procesado 100% local</span>
+                        <button type="button" onclick="resetAll()" class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white underline transition-colors">Restablecer</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 mt-12 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-4">
+            <p>© 2026 QR Studio Pro. Todos los códigos generados son estáticos, gratuitos y sin límite de escaneos.</p>
+            <div class="flex space-x-4">
+                <span>Soporte PNG & SVG Vectorial</span>
+                <span>•</span>
+                <span>Compatible con iOS y Android</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Inicializar Dark Mode según preferencia guardada o del sistema
+        function initTheme() {
+            const savedTheme = localStorage.getItem('qr-studio-theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+            const icon = document.getElementById('theme-icon');
+
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-sun text-base text-amber-300 transition-transform duration-500 rotate-180';
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (icon) icon.className = 'fa-solid fa-moon text-base text-indigo-300 transition-transform duration-500 rotate-0';
+            }
+        }
+        initTheme();
+
+        // Alternar Dark Mode con animación en el icono
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            const isDark = html.classList.toggle('dark');
+
+            localStorage.setItem('qr-studio-theme', isDark ? 'dark' : 'light');
+            if (isDark) {
+                icon.className = 'fa-solid fa-sun text-base text-amber-300 transition-transform duration-500 rotate-180';
+            } else {
+                icon.className = 'fa-solid fa-moon text-base text-indigo-300 transition-transform duration-500 rotate-0';
+            }
+        }
+
+        // Estado global de la aplicación
+        const state = {
+            type: 'url',
+            colorMode: 'single', // 'single' | 'gradient'
+            bodyShape: 'square',
+            eyeOuterShape: 'square',
+            eyeInnerShape: 'square',
+            logoUrl: '',
+            resolution: 1000
+        };
+
+        // Iconos predefinidos en formato Data URI SVG (sin dependencias externas)
+        const presetIcons = [
+            { name: 'Ninguno', svg: '' },
+            { name: 'WhatsApp', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="#25D366" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>` },
+            { name: 'Instagram', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="#E1306C" d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>` },
+            { name: 'Facebook', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="#1877F2" d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z"/></svg>` },
+            { name: 'YouTube', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="#FF0000" d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg>` },
+            { name: 'TikTok', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path fill="#000000" d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"/></svg>` },
+            { name: 'WiFi', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path fill="#0284c7" d="M54.2 202.9C123.2 136.7 216.8 96 320 96s196.8 40.7 265.8 106.9c12.8 12.2 33 11.8 45.2-.9s11.8-33-.9-45.2C549.7 79.5 440.4 32 320 32S90.3 79.5 9.8 156.7C-2.9 169-3.3 189.2 8.9 202s32.5 13.2 45.2 .9zM320 256c56.8 0 108.6 21.1 148.2 56c13.3 11.7 33.5 10.4 45.2-2.8s10.4-33.5-2.8-45.2C459.8 219.2 393 192 320 192s-139.8 27.2-190.5 72c-13.3 11.7-14.5 31.9-2.8 45.2s31.9 14.5 45.2 2.8c39.5-34.9 91.3-56 148.2-56zm64 160a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z"/></svg>` },
+            { name: 'Ubicación', svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="#ef4444" d="M215.7 499.2C267 435 384 279.4 384 192C384 86 298 0 192 0S0 86 0 192c0 87.4 117 243 168.3 307.2c12.3 15.3 35.1 15.3 47.4 0zM192 128a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"/></svg>` }
+        ];
+
+        // Instancia de QRCodeStyling
+        let qrCode = new QRCodeStyling({
+            width: 300,
+            height: 300,
+            type: "canvas",
+            data: "https://www.ejemplo.com",
+            image: "",
+            margin: 10,
+            qrOptions: {
+                typeNumber: 0,
+                mode: "Byte",
+                errorCorrectionLevel: "Q"
+            },
+            imageOptions: {
+                hideBackgroundDots: true,
+                imageSize: 0.4,
+                margin: 6,
+                crossOrigin: "anonymous"
+            },
+            dotsOptions: {
+                color: "#000000",
+                type: "square"
+            },
+            backgroundOptions: {
+                color: "#ffffff",
+            },
+            cornersSquareOptions: {
+                color: "#000000",
+                type: "square"
+            },
+            cornersDotOptions: {
+                color: "#000000",
+                type: "square"
+            }
+        });
+
+        // Inicialización al cargar el DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            initCustomDropdowns();
+            initCustomColorPickers();
+            qrCode.append(document.getElementById("qr-canvas-container"));
+            renderPresetLogos();
+            setupEventListeners();
+            updateQR(false);
+        });
+
+        // Sistema de Dropdowns 100% personalizados (sin <select> nativo)
+        function initCustomDropdowns() {
+            document.querySelectorAll('.custom-dd').forEach(dd => {
+                const trigger = dd.querySelector('.custom-dd-trigger');
+                const menu = dd.querySelector('.custom-dd-menu');
+                const label = dd.querySelector('.custom-dd-label');
+                const arrow = trigger.querySelector('i');
+                const input = document.getElementById(dd.dataset.target);
+
+                trigger.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = menu.classList.contains('open-dd');
+                    closeAllPopovers();
+                    if (!isOpen) {
+                        menu.classList.remove('hidden-dd');
+                        menu.classList.add('open-dd');
+                        arrow.classList.add('rotate-180');
+                    }
+                });
+
+                dd.querySelectorAll('.custom-dd-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        input.value = item.dataset.value;
+                        label.textContent = item.textContent;
+                        dd.querySelectorAll('.custom-dd-item').forEach(i => {
+                            i.className = 'custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors';
+                        });
+                        item.className = 'custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 transition-colors';
+                        menu.classList.remove('open-dd');
+                        menu.classList.add('hidden-dd');
+                        arrow.classList.remove('rotate-180');
+                        input.dispatchEvent(new Event('change'));
+                    });
+                });
+            });
+
+            document.addEventListener('click', closeAllPopovers);
+        }
+
+        function setCustomDropdownValue(targetId, value) {
+            const dd = document.querySelector(`.custom-dd[data-target="${targetId}"]`);
+            if (!dd) return;
+            const item = dd.querySelector(`.custom-dd-item[data-value="${value}"]`);
+            if (item) {
+                const input = document.getElementById(targetId);
+                input.value = value;
+                dd.querySelector('.custom-dd-label').textContent = item.textContent;
+                dd.querySelectorAll('.custom-dd-item').forEach(i => {
+                    i.className = 'custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors';
+                });
+                item.className = 'custom-dd-item w-full text-left px-3 py-2 rounded-lg text-xs font-medium bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 transition-colors';
+            }
+        }
+
+        // Popover de Color 100% personalizado (reemplaza el picker nativo del navegador)
+        const paletteColors = ['#000000', '#1e293b', '#334155', '#ef4444', '#f97316', '#f59e0b', '#22c55e', '#16a34a', '#15803d', '#06b6d4', '#0284c7', '#2563eb', '#4f46e5', '#7c3aed', '#db2777', '#ffffff'];
+
+        function initCustomColorPickers() {
+            document.querySelectorAll('input[type="color"]').forEach(input => {
+                input.classList.add('sr-only');
+                const wrap = document.createElement('div');
+                wrap.className = 'relative inline-block custom-color-wrap';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-9 h-9 rounded-xl border-2 border-slate-300 dark:border-slate-600 shadow-sm cursor-pointer transition-transform hover:scale-105 active:scale-95';
+                btn.style.backgroundColor = input.value;
+
+                const popover = document.createElement('div');
+                popover.className = 'custom-dd-menu hidden-dd absolute left-0 mt-2 w-48 p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl z-50';
+                
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-4 gap-2';
+                paletteColors.forEach(c => {
+                    const sw = document.createElement('button');
+                    sw.type = 'button';
+                    sw.className = 'swatch-btn w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-600';
+                    sw.style.backgroundColor = c;
+                    sw.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        input.value = c;
+                        btn.style.backgroundColor = c;
+                        input.dispatchEvent(new Event('input'));
+                        popover.classList.remove('open-dd');
+                        popover.classList.add('hidden-dd');
+                    });
+                    grid.appendChild(sw);
+                });
+                popover.appendChild(grid);
+
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = popover.classList.contains('open-dd');
+                    closeAllPopovers();
+                    if (!isOpen) {
+                        popover.classList.remove('hidden-dd');
+                        popover.classList.add('open-dd');
+                    }
+                });
+
+                input.addEventListener('input', () => {
+                    btn.style.backgroundColor = input.value;
+                });
+
+                input.parentNode.insertBefore(wrap, input);
+                wrap.appendChild(input);
+                wrap.appendChild(btn);
+                wrap.appendChild(popover);
+            });
+        }
+
+        function closeAllPopovers() {
+            document.querySelectorAll('.custom-dd-menu').forEach(m => {
+                m.classList.remove('open-dd');
+                m.classList.add('hidden-dd');
+            });
+            document.querySelectorAll('.custom-dd-trigger i').forEach(i => i.classList.remove('rotate-180'));
+        }
+
+        // Renderizar galería de logotipos predefinidos
+        function renderPresetLogos() {
+            const container = document.getElementById('preset-logos');
+            if (!container) return;
+            container.innerHTML = '';
+
+            presetIcons.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.title = item.name;
+                btn.className = `preset-logo-btn aspect-square rounded-xl border-2 p-2 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 ${index === 0 ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800'}`;
+
+                if (item.svg === '') {
+                    btn.innerHTML = '<i class="fa-solid fa-ban text-slate-400 text-lg"></i>';
+                } else {
+                    btn.innerHTML = item.svg;
+                }
+
+                btn.onclick = () => {
+                    document.querySelectorAll('.preset-logo-btn').forEach(b => {
+                        b.classList.remove('border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                        b.classList.add('border-slate-200', 'dark:border-slate-700', 'bg-white', 'dark:bg-slate-800');
+                    });
+                    btn.classList.add('border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700', 'bg-white', 'dark:bg-slate-800');
+
+                    if (item.svg === '') {
+                        removeLogo();
+                    } else {
+                        const encoded = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(item.svg);
+                        state.logoUrl = encoded;
+                        document.getElementById('btn-remove-logo').classList.remove('hidden');
+                        document.getElementById('ecc-level').value = 'H';
+                        updateQR(false);
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        // Configurar todos los listeners de inputs y botones
+        function setupEventListeners() {
+            // Cambio de pestañas (Tipo de QR) con animación de entrada
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => {
+                        b.classList.remove('active', 'bg-brand-500', 'text-white', 'shadow-sm');
+                        b.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                    });
+                    btn.classList.add('active', 'bg-brand-500', 'text-white', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+
+                    state.type = btn.dataset.type;
+                    document.querySelectorAll('.qr-form').forEach(f => f.classList.add('hidden'));
+                    const activeForm = document.getElementById(`form-${state.type}`);
+                    activeForm.classList.remove('hidden');
+                    activeForm.classList.remove('animate-fade-in');
+                    void activeForm.offsetWidth; // Reiniciar animación CSS
+                    activeForm.classList.add('animate-fade-in');
+                    
+                    updateQR(false);
+                });
+            });
+
+            // Sincronización de inputs de color (Picker <-> Hex Text)
+            syncColorInput('fg-color-1', 'fg-color-1-hex');
+            syncColorInput('grad-color-1', 'grad-color-1-hex');
+            syncColorInput('grad-color-2', 'grad-color-2-hex');
+            syncColorInput('eye-outer-color', 'eye-outer-hex');
+            syncColorInput('eye-inner-color', 'eye-inner-hex');
+            syncColorInput('bg-color', 'bg-color-hex');
+
+            // Toggle Color de Ojos Personalizado
+            document.getElementById('custom-eye-color-toggle').addEventListener('change', (e) => {
+                const box = document.getElementById('custom-eye-colors-box');
+                if (e.target.checked) box.classList.remove('hidden');
+                else box.classList.add('hidden');
+                updateQR(false);
+            });
+
+            // Toggle Fondo Transparente
+            document.getElementById('bg-transparent').addEventListener('change', (e) => {
+                const wrap = document.getElementById('bg-color-picker-wrap');
+                if (e.target.checked) wrap.classList.add('opacity-40', 'pointer-events-none');
+                else wrap.classList.remove('opacity-40', 'pointer-events-none');
+                updateQR(false);
+            });
+
+            // Subida de Logo personalizado
+            document.getElementById('logo-upload').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    state.logoUrl = event.target.result;
+                    document.getElementById('btn-remove-logo').classList.remove('hidden');
+                    document.getElementById('ecc-level').value = 'H';
+                    updateQR(false);
+                    showToast('Logotipo cargado correctamente');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Slider de tamaño de logo
+            document.getElementById('logo-size').addEventListener('input', (e) => {
+                const val = Math.round(e.target.value * 100);
+                document.getElementById('logo-size-val').textContent = `${val}%`;
+                updateQR(false);
+            });
+
+            // Checkbox limpiar puntos detrás del logo
+            document.getElementById('logo-hide-dots').addEventListener('change', () => updateQR(false));
+
+            // Botones de forma del cuerpo
+            document.querySelectorAll('.shape-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.shape-btn').forEach(b => {
+                        b.classList.remove('active', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                        b.classList.add('border-slate-200', 'dark:border-slate-700');
+                    });
+                    btn.classList.add('active', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+                    state.bodyShape = btn.dataset.shape;
+                    updateQR(false);
+                });
+            });
+
+            // Botones de forma exterior del ojo
+            document.querySelectorAll('.eye-outer-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.eye-outer-btn').forEach(b => {
+                        b.classList.remove('active', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                        b.classList.add('border-slate-200', 'dark:border-slate-700');
+                    });
+                    btn.classList.add('active', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+                    state.eyeOuterShape = btn.dataset.eyeOuter;
+                    updateQR(false);
+                });
+            });
+
+            // Botones de forma interior del ojo
+            document.querySelectorAll('.eye-inner-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.eye-inner-btn').forEach(b => {
+                        b.classList.remove('active', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                        b.classList.add('border-slate-200', 'dark:border-slate-700');
+                    });
+                    btn.classList.add('active', 'border-brand-500', 'bg-brand-50', 'dark:bg-brand-950/40');
+                    btn.classList.remove('border-slate-200', 'dark:border-slate-700');
+                    state.eyeInnerShape = btn.dataset.eyeInner;
+                    updateQR(false);
+                });
+            });
+
+            // Nivel ECC y tipo de degradado
+            document.getElementById('ecc-level').addEventListener('change', () => updateQR(false));
+            document.getElementById('grad-type').addEventListener('change', () => updateQR(false));
+
+            // Slider de Resolución
+            document.getElementById('qr-resolution').addEventListener('input', (e) => {
+                state.resolution = parseInt(e.target.value);
+                document.getElementById('resolution-label').textContent = `${state.resolution} x ${state.resolution} px`;
+            });
+
+            // Actualización en tiempo real al escribir en los formularios
+            document.querySelectorAll('.qr-form input, .qr-form textarea, .qr-form select').forEach(el => {
+                el.addEventListener('input', () => updateQR(false));
+                el.addEventListener('change', () => updateQR(false));
+            });
+        }
+
+        // Función auxiliar para sincronizar picker y hex
+        function syncColorInput(pickerId, hexId) {
+            const picker = document.getElementById(pickerId);
+            const hex = document.getElementById(hexId);
+            if (!picker || !hex) return;
+            
+            picker.addEventListener('input', () => {
+                hex.value = picker.value;
+                updateQR(false);
+            });
+            hex.addEventListener('input', () => {
+                if (/^#[0-9A-F]{6}$/i.test(hex.value)) {
+                    picker.value = hex.value;
+                    updateQR(false);
+                }
+            });
+        }
+
+        // Acordeones animados con grid-template-rows y rotación fluida de flechas
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById(`icon-${id}`);
+            if (!content.classList.contains('open')) {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            } else {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // Modo de color (Único vs Degradado)
+        function setColorMode(mode) {
+            state.colorMode = mode;
+            const btnSingle = document.getElementById('btn-color-single');
+            const btnGrad = document.getElementById('btn-color-gradient');
+            const boxSingle = document.getElementById('color-single-box');
+            const boxGrad = document.getElementById('color-gradient-box');
+
+            if (mode === 'single') {
+                btnSingle.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 dark:bg-brand-600 text-white transition-all";
+                btnGrad.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all";
+                boxSingle.classList.remove('hidden');
+                boxGrad.classList.add('hidden');
+            } else {
+                btnGrad.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 dark:bg-brand-600 text-white transition-all";
+                btnSingle.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all";
+                boxGrad.classList.remove('hidden');
+                boxSingle.classList.add('hidden');
+            }
+            updateQR(false);
+        }
+
+        // Quitar logo
+        function removeLogo() {
+            state.logoUrl = '';
+            document.getElementById('logo-upload').value = '';
+            document.getElementById('btn-remove-logo').classList.add('hidden');
+            updateQR(false);
+        }
+
+        // Obtener geolocalización del navegador
+        function getCurrentLocation() {
+            if (!navigator.geolocation) {
+                showToast('Tu navegador no soporta geolocalización', true);
+                return;
+            }
+            showToast('Obteniendo coordenadas...');
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    document.getElementById('geo-lat').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('geo-lng').value = pos.coords.longitude.toFixed(6);
+                    updateQR(false);
+                    showToast('Ubicación actualizada');
+                },
+                () => showToast('No se pudo obtener la ubicación. Verifica permisos.', true)
+            );
+        }
+
+        // Construir la cadena de datos según el tipo de QR seleccionado
+        function buildQRData() {
+            switch (state.type) {
+                case 'url':
+                    return document.getElementById('input-url').value.trim() || 'https://www.ejemplo.com';
+                
+                case 'text':
+                    return document.getElementById('input-text').value || 'Texto de ejemplo';
+                
+                case 'email': {
+                    const to = document.getElementById('input-email-to').value.trim();
+                    const sub = encodeURIComponent(document.getElementById('input-email-subject').value.trim());
+                    const body = encodeURIComponent(document.getElementById('input-email-body').value.trim());
+                    return `mailto:${to}?subject=${sub}&body=${body}`;
+                }
+                
+                case 'phone': {
+                    const tel = document.getElementById('input-phone').value.trim();
+                    return `tel:${tel}`;
+                }
+                
+                case 'sms': {
+                    const num = document.getElementById('input-sms-phone').value.trim();
+                    const msg = document.getElementById('input-sms-msg').value.trim();
+                    return `SMSTO:${num}:${msg}`;
+                }
+                
+                case 'vcard': {
+                    const fn = document.getElementById('vc-fname').value.trim();
+                    const ln = document.getElementById('vc-lname').value.trim();
+                    const mob = document.getElementById('vc-mobile').value.trim();
+                    const tel = document.getElementById('vc-phone').value.trim();
+                    const email = document.getElementById('vc-email').value.trim();
+                    const web = document.getElementById('vc-web').value.trim();
+                    const org = document.getElementById('vc-org').value.trim();
+                    const title = document.getElementById('vc-title').value.trim();
+                    const street = document.getElementById('vc-street').value.trim();
+
+                    return [
+                        'BEGIN:VCARD',
+                        'VERSION:3.0',
+                        `N:${ln};${fn};;;`,
+                        `FN:${fn} ${ln}`.trim(),
+                        org ? `ORG:${org}` : '',
+                        title ? `TITLE:${title}` : '',
+                        mob ? `TEL;TYPE=CELL,VOICE:${mob}` : '',
+                        tel ? `TEL;TYPE=WORK,VOICE:${tel}` : '',
+                        email ? `EMAIL;TYPE=PREF,INTERNET:${email}` : '',
+                        web ? `URL:${web}` : '',
+                        street ? `ADR;TYPE=WORK:;;${street};;;;` : '',
+                        'END:VCARD'
+                    ].filter(Boolean).join('\n');
+                }
+                
+                case 'wifi': {
+                    const ssid = document.getElementById('wifi-ssid').value.trim();
+                    const pass = document.getElementById('wifi-pass').value;
+                    const enc = document.getElementById('wifi-enc').value;
+                    const hidden = document.getElementById('wifi-hidden').checked ? 'true' : 'false';
+                    return `WIFI:T:${enc};S:${ssid};P:${enc === 'nopass' ? '' : pass};H:${hidden};;`;
+                }
+                
+                case 'geo': {
+                    const lat = document.getElementById('geo-lat').value.trim() || '0';
+                    const lng = document.getElementById('geo-lng').value.trim() || '0';
+                    return `geo:${lat},${lng}`;
+                }
+                
+                case 'event': {
+                    const title = document.getElementById('ev-title').value.trim();
+                    const loc = document.getElementById('ev-location').value.trim();
+                    const desc = document.getElementById('ev-desc').value.trim();
+                    const formatICSDate = (val) => val ? val.replace(/[-:]/g, '') + '00' : '';
+                    const start = formatICSDate(document.getElementById('ev-start').value);
+                    const end = formatICSDate(document.getElementById('ev-end').value);
+
+                    return [
+                        'BEGIN:VEVENT',
+                        `SUMMARY:${title}`,
+                        loc ? `LOCATION:${loc}` : '',
+                        start ? `DTSTART:${start}` : '',
+                        end ? `DTEND:${end}` : '',
+                        desc ? `DESCRIPTION:${desc}` : '',
+                        'END:VEVENT'
+                    ].filter(Boolean).join('\n');
+                }
+            }
+        }
+
+        // Obtener opciones configuradas para QRCodeStyling
+        function getQROptions(size = 300) {
+            const data = buildQRData();
+            const isTransparent = document.getElementById('bg-transparent').checked;
+            const bgColor = isTransparent ? 'transparent' : document.getElementById('bg-color').value;
+            
+            // Configurar colores de puntos
+            let dotsOptions = {
+                type: state.bodyShape
+            };
+
+            let defaultEyeColor = document.getElementById('fg-color-1').value;
+
+            if (state.colorMode === 'single') {
+                dotsOptions.color = defaultEyeColor;
+            } else {
+                const c1 = document.getElementById('grad-color-1').value;
+                const c2 = document.getElementById('grad-color-2').value;
+                const gType = document.getElementById('grad-type').value;
+                defaultEyeColor = c1;
+                dotsOptions.gradient = {
+                    type: gType,
+                    rotation: gType === 'linear' ? Math.PI / 4 : 0,
+                    colorStops: [
+                        { offset: 0, color: c1 },
+                        { offset: 1, color: c2 }
+                    ]
+                };
+            }
+
+            // Colores de los ojos
+            const customEye = document.getElementById('custom-eye-color-toggle').checked;
+            const eyeOuterColor = customEye ? document.getElementById('eye-outer-color').value : defaultEyeColor;
+            const eyeInnerColor = customEye ? document.getElementById('eye-inner-color').value : defaultEyeColor;
+
+            return {
+                width: size,
+                height: size,
+                data: data,
+                image: state.logoUrl,
+                margin: Math.round(size * 0.035),
+                qrOptions: {
+                    errorCorrectionLevel: document.getElementById('ecc-level').value
+                },
+                imageOptions: {
+                    hideBackgroundDots: document.getElementById('logo-hide-dots').checked,
+                    imageSize: parseFloat(document.getElementById('logo-size').value),
+                    margin: Math.round(size * 0.015),
+                    crossOrigin: "anonymous"
+                },
+                dotsOptions: dotsOptions,
+                backgroundOptions: {
+                    color: bgColor
+                },
+                cornersSquareOptions: {
+                    color: eyeOuterColor,
+                    type: state.eyeOuterShape
+                },
+                cornersDotOptions: {
+                    color: eyeInnerColor,
+                    type: state.eyeInnerShape
+                }
+            };
+        }
+
+        // Actualizar la vista previa del QR con efecto pop al pulsar botón
+        function updateQR(notify = false) {
+            try {
+                const options = getQROptions(320);
+                qrCode.update(options);
+                if (notify) {
+                    const container = document.getElementById('qr-canvas-container');
+                    container.classList.remove('animate-pop');
+                    void container.offsetWidth;
+                    container.classList.add('animate-pop');
+                    showToast('Código QR actualizado');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Error al generar el QR. Verifica los datos.', true);
+            }
+        }
+
+        // Descargar en alta resolución (PNG o SVG)
+        async function downloadQR(extension) {
+            try {
+                showToast(`Generando archivo ${extension.toUpperCase()} de ${state.resolution}px...`);
+                
+                // Crear instancia temporal a la resolución exacta elegida
+                const exportOptions = getQROptions(state.resolution);
+                exportOptions.type = extension === 'svg' ? 'svg' : 'canvas';
+                
+                const exportQR = new QRCodeStyling(exportOptions);
+                await exportQR.download({
+                    name: `qr-code-${state.type}`,
+                    extension: extension
+                });
+            } catch (err) {
+                console.error(err);
+                showToast('Hubo un problema al descargar el archivo.', true);
+            }
+        }
+
+        // Restablecer valores por defecto
+        function resetAll() {
+            document.getElementById('input-url').value = 'https://www.ejemplo.com';
+            document.getElementById('fg-color-1').value = '#000000';
+            document.getElementById('fg-color-1-hex').value = '#000000';
+            document.getElementById('bg-color').value = '#ffffff';
+            document.getElementById('bg-color-hex').value = '#ffffff';
+            document.getElementById('bg-transparent').checked = false;
+            document.getElementById('bg-color-picker-wrap').classList.remove('opacity-40', 'pointer-events-none');
+            document.getElementById('custom-eye-color-toggle').checked = false;
+            document.getElementById('custom-eye-colors-box').classList.add('hidden');
+            document.getElementById('logo-size').value = 0.4;
+            document.getElementById('logo-size-val').textContent = '40%';
+            document.getElementById('logo-hide-dots').checked = true;
+            setCustomDropdownValue('ecc-level', 'Q');
+            setCustomDropdownValue('grad-type', 'linear');
+            setCustomDropdownValue('wifi-enc', 'WPA');
+            setColorMode('single');
+            removeLogo();
+
+            // Resetear selección visual de logos predefinidos
+            const firstLogoBtn = document.querySelector('.preset-logo-btn');
+            if (firstLogoBtn) firstLogoBtn.click();
+            
+            // Resetear formas
+            document.querySelector('[data-shape="square"]').click();
+            document.querySelector('[data-eye-outer="square"]').click();
+            document.querySelector('[data-eye-inner="square"]').click();
+            
+            showToast('Diseño restablecido');
+        }
+
+        // Sistema de notificaciones Toast
+        let toastTimeout;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-message');
+
+            text.textContent = msg;
+            if (isError) {
+                icon.className = 'fa-solid fa-circle-exclamation text-red-500 text-lg';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-brand-500 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
