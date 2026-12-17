@@ -1,29 +1,32 @@
 name: Publish desktop release
 on:
-  push:
+  workflow_run:
+    workflows: ["Build desktop"]
+    types: [completed]
     branches: [main]
-    paths:
-      - '.github/workflows/release.yml'
-  workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 jobs:
   publish:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download successful Windows build
+      - name: Download installers
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download 49997706491 --name QRStudioPro-windows-latest --dir packages
-      - name: Publish Windows installers
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: gh run download "$RUN_ID" --dir packages
+      - name: Publish installers for all platforms
         env:
           GH_TOKEN: ${{ github.token }}
+          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
-          mapfile -d '' files < <(find packages -type f \( -iname '*.exe' -o -iname '*.msi' \) -print0)
-          if [ "${#files[@]}" -eq 0 ]; then echo "No Windows installers found"; exit 1; fi
+          mapfile -d '' files < <(find packages -type f \( -iname '*.exe' -o -iname '*.msi' -o -iname '*.deb' -o -iname '*.rpm' -o -iname '*.AppImage' -o -iname '*.dmg' \) -print0)
+          test "${#files[@]}" -gt 0
           if ! gh release view v0.1.0 >/dev/null 2>&1; then
-            gh release create v0.1.0 --target b81e7e2f05ee4f535e26a546fbc6851e53da3384 --title "QRStudioPro vDesktop 0.1.0" --notes "Initial desktop release. Requires internet access."
+            gh release create v0.1.0 --target "$BUILD_SHA" --title "QRStudioPro vDesktop 0.1.0" --notes "Desktop installers for Windows, Linux and macOS. Requires internet access."
           fi
           gh release upload v0.1.0 "${files[@]}" --clobber
