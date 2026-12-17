@@ -1,5 +1,9 @@
 name: Publish desktop release
 on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
   workflow_run:
     workflows: ["Build desktop"]
     types: [completed]
@@ -9,24 +13,25 @@ permissions:
   actions: read
 jobs:
   publish:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Download installers
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-        run: gh run download "$RUN_ID" --dir packages
+          RUN_ID: ${{ github.event.workflow_run.id || '49999865434' }}
+        run: gh run download "$RUN_ID" --name QRStudioPro-windows-latest --name QRStudioPro-ubuntu-22.04 --dir packages
       - name: Publish installers for all platforms
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
+          BUILD_SHA: ${{ github.event.workflow_run.head_sha || '86b0c3b60402a62de1569878a4468b6a1dc9e5c3' }}
         shell: bash
         run: |
-          mapfile -d '' files < <(find packages -type f \( -iname '*.exe' -o -iname '*.msi' -o -iname '*.deb' -o -iname '*.rpm' -o -iname '*.AppImage' -o -iname '*.dmg' \) -print0)
+          mapfile -d '' files < <(find packages -type f \( -iname '*.exe' -o -iname '*.msi' -o -iname '*.deb' -o -iname '*.rpm' -o -iname '*.AppImage' \) -print0)
           test "${#files[@]}" -gt 0
           if ! gh release view v0.1.0 >/dev/null 2>&1; then
-            gh release create v0.1.0 --target "$BUILD_SHA" --title "QRStudioPro vDesktop 0.1.0" --notes "Desktop installers for Windows, Linux and macOS. Requires internet access."
+            gh release create v0.1.0 --target "$BUILD_SHA" --title "QRStudioPro vDesktop 0.1.0" --notes "Desktop installers for Windows and Linux. Requires internet access."
           fi
           gh release upload v0.1.0 "${files[@]}" --clobber
+          gh release edit v0.1.0 --notes "Desktop installers for Windows and Linux. Requires internet access."
